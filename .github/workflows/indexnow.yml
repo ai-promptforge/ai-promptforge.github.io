@@ -1,0 +1,14 @@
+name: Instant Indexing IndexNow
+on:
+  push:
+    branches: [main]
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submit all sitemap URLs to IndexNow
+        run: |
+          KEY=ab061d0447977c57326ba043b5df5daf
+          URLS=$(grep -o 'https://[^<]*' sitemap.xml | python3 -c "import sys,json;print(json.dumps([l.strip() for l in sys.stdin]))")
+          curl -s -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json' -d "{\"host\":\"ai-promptforge.github.io\",\"key\":\"$KEY\",\"keyLocation\":\"https://ai-promptforge.github.io/$KEY.txt\",\"urlList\":$URLS}"
