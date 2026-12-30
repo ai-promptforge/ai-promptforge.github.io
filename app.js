@@ -15,14 +15,14 @@ var LIBRARY=[
  {cat:'Business',title:'Modern Office Team',prompt:'A diverse business team collaborating in a bright modern office, natural window light, candid corporate photography, photorealistic, 16:9 wide'},
  {cat:'Business',title:'Small Business Owner',prompt:'A proud small bakery owner holding fresh bread in her shop, warm light, authentic smile, documentary photography style, photorealistic, 4:5 portrait'}
 ];
-function renderLibrary(filter,q){var box=document.getElementById('library');if(!box)return;box.innerHTML='';LIBRARY.forEach(function(item){if(filter&&filter!=='All'&&item.cat!==filter)return;if(q&&((item.title+' '+item.prompt+' '+item.cat).toLowerCase().indexOf(q.toLowerCase())<0))return;var d=document.createElement('div');d.className='card lib-card';d.innerHTML='<span class="muted">'+item.cat+'</span><h3>'+item.title+'</h3><p class="prompt"></p><button class="btn">Copy Prompt</button>';var full=item.prompt+', 8K ultra HD, ultra detailed, sharp focus';d.querySelector('.prompt').textContent=full;d.querySelector('button').onclick=function(){copyText(full)};box.appendChild(d)});if(!box.children.length)box.innerHTML='<p class="muted">No prompts match your search.</p>'}
+function renderLibrary(filter,q){var box=document.getElementById('library');if(!box)return;box.innerHTML='';LIBRARY.forEach(function(item){if(filter&&filter!=='All'&&item.cat!==filter)return;if(q&&((item.title+' '+item.prompt+' '+item.cat).toLowerCase().indexOf(q.toLowerCase())<0))return;var d=document.createElement('div');d.className='card lib-card';d.innerHTML='<span class="muted">'+item.cat+'</span><h3>'+item.title+'</h3><p class="prompt"></p><button class="btn">Copy Prompt</button>';var full=item.prompt+', photorealistic, ultra realistic, natural skin texture, 8K ultra HD result, ultra detailed, sharp focus';d.querySelector('.prompt').textContent=full;d.querySelector('button').onclick=function(){copyText(full)};box.appendChild(d)});if(!box.children.length)box.innerHTML='<p class="muted">No prompts match your search.</p>'}
 var seed=0;
 function pick(a){seed=(seed*9301+49297)%233280;return a[Math.floor((seed/233280)*a.length)]}
 function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
 function generate(tool){
  seed=Math.floor(Math.random()*100000)+1;
  var s=val('subject')||'a beautiful subject',style=val('style'),mood=val('mood'),light=val('lighting'),cam=val('camera'),ratio=val('ratio'),loc=val('location');
- var detail='8K ultra HD, ultra detailed, sharp focus, rich detail',quality='8K quality, masterpiece quality, professional photography, stunning clarity';
+ var detail='photorealistic, ultra realistic, real human look, natural skin texture, 8K ultra HD result, ultra detailed, sharp focus, rich detail',quality='8K quality result, masterpiece quality, professional photography, stunning clarity, lifelike and realistic';
  var p='';
  if(tool==='chatgpt-prompt-generator'){p='Act as a '+val('role').toLowerCase()+'. Your task: '+s+'. Write in a '+val('tone').toLowerCase()+' tone. Format the answer as '+val('format').toLowerCase()+'. Keep it '+val('length').toLowerCase()+' in length. Make it clear, specific and ready to use without extra explanation.'}
  else if(tool==='prompt-enhancer'){var base=s;if(style==='ChatGPT writing'){p='Act as an expert. Task: '+base+'. Give a clear, structured, '+val('detail').toLowerCase()+' answer with practical examples, in a professional and friendly tone.'}else if(style==='Midjourney'){p=base+', cinematic lighting, rich colours, '+detail+', '+quality+' --ar 16:9 --v 6.1'}else if(style==='Video generation'){p=base+', smooth camera movement, natural motion, cinematic lighting, '+detail+', photorealistic video, 9:16 vertical'}else{p=base+', '+detail+', soft natural lighting, balanced composition, vibrant yet natural colours, '+quality+', photorealistic, sharp focus, 9:16 vertical'}}
@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded',function(){
    var subject=document.getElementById('subject');
    if(caption&&subject&&!subject.value)subject.value=caption;
    var base=caption||(subject&&subject.value)||'the main subject in the reference image';
-   var prompt=base+', '+a.cols.join(', ')+' colour palette, '+a.light+', photorealistic, natural skin texture, cinematic composition, 8K ultra HD, ultra detailed, sharp focus, rich detail, 8K quality, masterpiece quality, '+a.ar;
+   var prompt=base+', '+a.cols.join(', ')+' colour palette, '+a.light+', photorealistic, ultra realistic, real human look, natural skin texture, cinematic composition, 8K ultra HD result, ultra detailed, sharp focus, rich detail, 8K quality result, masterpiece quality, lifelike and realistic, '+a.ar;
    if(out)out.textContent=prompt;
    toast(caption?'Prompt ready from your image':'Prompt ready - add subject detail for best result');
   };
