@@ -89,3 +89,33 @@ document.addEventListener('DOMContentLoaded',function(){
   });
  });
 });
+
+// Real Image to Prompt: browser AI caption + colour analysis, image never leaves device
+(function(){
+ var up=document.getElementById('imageUpload'); if(!up) return;
+ function colorName(r,g,b){var mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<40)return'black';if(mn>215)return'white';if(mx-mn<25)return'grey';if(r>=g&&r>=b)return g>b?'orange':'red';if(g>=r&&g>=b)return'green';return b>r?'blue':'purple'}
+ function analyze(img){var c=document.createElement('canvas');c.width=48;c.height=48;var x=c.getContext('2d');x.drawImage(img,0,0,48,48);var d=x.getImageData(0,0,48,48).data,counts={},bright=0,n=0;for(var i=0;i<d.length;i+=16){var name=colorName(d[i],d[i+1],d[i+2]);counts[name]=(counts[name]||0)+1;bright+=(d[i]+d[i+1]+d[i+2])/3;n++}var cols=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]}).slice(0,3);var ar=img.naturalWidth>=img.naturalHeight?(img.naturalWidth/img.naturalHeight>1.4?'16:9 wide':'1:1 square'):'9:16 vertical';return{cols:cols,light:(bright/n)>150?'bright natural daylight':(bright/n)>90?'soft balanced lighting':'moody low light',ar:ar}}
+ up.addEventListener('change',function(){
+  var f=up.files[0]; if(!f)return;
+  var out=document.getElementById('output'); var url=URL.createObjectURL(f);
+  var img=document.getElementById('preview'); img.src=url; img.style.display='block';
+  if(out)out.textContent='Reading your image with browser AI... first time may take a few seconds. Your image stays on your device.';
+  var probe=new Image();
+  probe.onload=async function(){
+   var a=analyze(probe); var caption='';
+   try{
+    var mod=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+    mod.env.allowLocalModels=false;
+    var captioner=await mod.pipeline('image-to-text','Xenova/vit-gpt2-image-captioning');
+    var res=await captioner(url); caption=(res&&res[0]&&res[0].generated_text)||'';
+   }catch(e){caption='';}
+   var subject=document.getElementById('subject');
+   if(caption&&subject&&!subject.value)subject.value=caption;
+   var base=caption||(subject&&subject.value)||'the main subject in the reference image';
+   var prompt=base+', '+a.cols.join(', ')+' colour palette, '+a.light+', photorealistic, natural skin texture, cinematic composition, 8K ultra HD, ultra detailed, sharp focus, rich detail, 8K quality, masterpiece quality, '+a.ar;
+   if(out)out.textContent=prompt;
+   toast(caption?'Prompt ready from your image':'Prompt ready - add subject detail for best result');
+  };
+  probe.src=url;
+ });
+})();
